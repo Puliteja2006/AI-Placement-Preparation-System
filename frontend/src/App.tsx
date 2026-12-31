@@ -1,5 +1,12 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+
+import React, { useEffect } from 'react';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate
+} from 'react-router-dom';
+
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { StudentDashboard } from './pages/StudentDashboard';
@@ -19,10 +26,77 @@ import { CompanyPrep } from './pages/CompanyPrep';
 import { ProjectReviewer } from './pages/ProjectReviewer';
 import { PlacementPlanner } from './pages/PlacementPlanner';
 
+// translate.js TypeScript definitions
+interface TranslateJS {
+  language: {
+    setLocal(language: string): void;
+  };
+  service: {
+    use(service: string): void;
+  };
+  listener: {
+    start(): void;
+  };
+  changeLanguage(language: string): void;
+  execute(): void;
+}
+
+declare global {
+  interface Window {
+    translate?: TranslateJS;
+  }
+}
+
+// Prevent duplicate initialization in React StrictMode
+let translateInitialized = false;
+
 export const App: React.FC = () => {
+
+  // Initialize translate.js
+  useEffect(() => {
+    const initializeTranslation = () => {
+      if (!window.translate || translateInitialized) {
+        return;
+      }
+
+      try {
+        window.translate.language.setLocal('english');
+        window.translate.service.use('client.edge');
+        window.translate.listener.start();
+        window.translate.execute();
+
+        translateInitialized = true;
+
+        console.log('translate.js initialized successfully');
+      } catch (error) {
+        console.error(
+          'translate.js initialization failed:',
+          error
+        );
+      }
+    };
+
+    const script = document.querySelector<HTMLScriptElement>(
+      'script[src="https://res.wang.market/translate/translate.js"]'
+    );
+
+    if (window.translate) {
+      initializeTranslation();
+    } else if (script) {
+      script.addEventListener('load', initializeTranslation);
+    } else {
+      console.error('translate.js script was not found.');
+    }
+
+    return () => {
+      script?.removeEventListener('load', initializeTranslation);
+    };
+  }, []);
+
   return (
     <Router>
       <Routes>
+
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
@@ -40,6 +114,7 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/project-reviewer"
           element={
@@ -51,6 +126,7 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/placement-planner"
           element={
@@ -62,6 +138,7 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/resume-builder"
           element={
@@ -73,6 +150,7 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/company-prep"
           element={
@@ -84,6 +162,7 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/resume"
           element={
@@ -95,6 +174,7 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/interview"
           element={
@@ -106,6 +186,7 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/role-interview"
           element={
@@ -117,6 +198,7 @@ export const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/coding"
           element={
@@ -166,8 +248,12 @@ export const App: React.FC = () => {
           }
         />
 
-        {/* Fallbacks */}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        {/* Fallback Route */}
+        <Route
+          path="*"
+          element={<Navigate to="/dashboard" replace />}
+        />
+
       </Routes>
     </Router>
   );
